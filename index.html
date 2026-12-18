@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rendiciones PAUNO</title>
+<meta name="theme-color" content="#272D63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rendiciones">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html,body{margin:0;height:100%;background:#272D63;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F6F8FB}
+#barra{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:12px 14px;display:none;align-items:center;gap:12px;z-index:9}
+#barra img{width:44px;height:44px;border-radius:10px}
+#barra .t{flex:1;font-size:14px;line-height:1.35;color:#141A22}
+#barra b{color:#272D63}
+#barra button{border:0;border-radius:10px;padding:10px 14px;font:600 14px inherit;cursor:pointer}
+#instalar{background:#272D63;color:#fff}
+#cerrar{background:none;color:#556274}
+</style>
+</head>
+<body>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbywbtgI3PT8fBbLwv8AlW_vd8GZ9jWOUWydScPgL2F_s3uwoQ9eaC-eDfk3MFcxatHS/exec?app=1" allow="camera; clipboard-write" title="Rendiciones PAUNO"></iframe>
+<div id="barra" role="dialog" aria-label="Instalar la app">
+  <img src="icono-192.png" alt="">
+  <div class="t" id="texto"><b>Instala Rendiciones PAUNO</b><br>Ábrela con un toque desde tu pantalla de inicio.</div>
+  <button id="instalar">Instalar</button>
+  <button id="cerrar" aria-label="Cerrar">✕</button>
+</div>
+<script>
+var barra = document.getElementById('barra'), btn = document.getElementById('instalar'), evento = null;
+var instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+function mostrar() { if (!instalada && localStorage.getItem('barraCerrada') !== 'si') barra.style.display = 'flex'; }
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); evento = e; mostrar(); });
+btn.addEventListener('click', function () {
+  if (evento) { evento.prompt(); evento.userChoice.then(function () { barra.style.display = 'none'; evento = null; }); }
+});
+document.getElementById('cerrar').addEventListener('click', function () { barra.style.display = 'none'; localStorage.setItem('barraCerrada', 'si'); });
+window.addEventListener('appinstalled', function () { barra.style.display = 'none'; });
+if (ios && !instalada) {
+  document.getElementById('texto').innerHTML = '<b>Instala Rendiciones PAUNO</b><br>Toca Compartir <span aria-hidden="true">⬆️</span> y luego "Agregar a inicio".';
+  btn.style.display = 'none'; mostrar();
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
